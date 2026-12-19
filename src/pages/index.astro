@@ -1,30 +1,305 @@
 ---
+import Newsletter from "../components/Newsletter.astro";
 import PostItem from "../components/PostItem.astro";
-import Tag from "../components/Tag.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
+import config from "../config.json";
 import { getCollection } from "astro:content";
 
 const pageTitle = "Home";
 const allPosts = await getCollection("blog");
-var posts = allPosts
+const posts = allPosts
     .filter((p) => !p.data.draft)
     .sort(
         (a, b) => b.data.publishDate.valueOf() - a.data.publishDate.valueOf(),
     );
-const tags = [...new Set(posts.map((post) => post.data.tags).flat())].sort();
+
+const tagCounts = new Map<string, number>();
+for (const post of posts) {
+    for (const tag of post.data.tags) {
+        tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1);
+    }
+}
+const tags = [...tagCounts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+const totalPosts = posts.length;
+const pageSize = 5;
 ---
 
 <BaseLayout pageTitle={pageTitle}>
-    <div class="space-y-4">
-        <section class="space-y-4">
-            <p class="text-xl text-rainbow">Tags</p>
-            <div class="flex flex-wrap items-center gap-2">
-                {tags.map((tag) => <Tag tag={tag} />)}
+    <section data-parallax-hero class="pt-14 sm:pt-20 pb-10 sm:pb-14">
+        <div data-reveal class="flex flex-col sm:flex-row sm:items-end gap-4 sm:gap-7">
+            <h1 class="font-display text-[64px] sm:text-[96px] font-extrabold tracking-[-0.045em] leading-[0.88] text-ink">
+                Writing
+            </h1>
+            <p class="font-sans text-[20px] sm:text-[24px] font-semibold leading-[1.25] tracking-[-0.015em] text-ink max-w-[270px] sm:pb-1.5">
+                {config.description}
+            </p>
+        </div>
+    </section>
+
+    <section aria-label="Filter posts" data-reveal style="--reveal-delay: 80ms" class="pb-3.5 border-b border-line-strong">
+        <div class="flex flex-col sm:flex-row sm:items-center gap-2.5">
+            <!-- Language segmented control -->
+            <div
+                role="group"
+                aria-label="Filter by language"
+                class="inline-flex items-center self-start p-0.5 rounded-lg border border-line bg-canvas shrink-0"
+            >
+                <button
+                    type="button"
+                    data-lang-filter="all"
+                    aria-pressed="true"
+                    class="lang-btn min-h-[36px] sm:min-h-[34px] px-3 rounded-md text-[13.5px] font-semibold bg-aqua text-ink transition-colors"
+                >
+                    All
+                </button>
+                <button
+                    type="button"
+                    data-lang-filter="en"
+                    aria-pressed="false"
+                    class="lang-btn min-h-[36px] sm:min-h-[34px] px-3 rounded-md text-[13.5px] font-medium text-muted hover:text-ink transition-colors"
+                >
+                    EN
+                </button>
+                <button
+                    type="button"
+                    data-lang-filter="id"
+                    aria-pressed="false"
+                    class="lang-btn min-h-[36px] sm:min-h-[34px] px-3 rounded-md text-[13.5px] font-medium text-muted hover:text-ink transition-colors"
+                >
+                    ID
+                </button>
             </div>
-        </section>
-        <section class="space-y-4">
-            <p class="text-xl text-rainbow">Posts</p>
-            {posts.map((post) => <PostItem post={post} />)}
-        </section>
-    </div>
+
+            <!-- Topic filter strip -->
+            <div
+                role="group"
+                aria-label="Filter by topic"
+                class="flex items-center gap-1 overflow-x-auto no-scrollbar pb-0.5 sm:pb-0"
+            >
+                <button
+                    type="button"
+                    data-tag-filter="all"
+                    aria-pressed="true"
+                    class="tag-btn inline-flex items-center gap-1.5 min-h-[38px] sm:min-h-[34px] px-3 rounded-lg text-[13.5px] font-semibold bg-aqua text-ink whitespace-nowrap shrink-0 transition-colors"
+                >
+                    <span>All topics</span>
+                    <span class="text-xs opacity-75 tabular-nums">{totalPosts}</span>
+                </button>
+                {
+                    tags.map(([tag, count]) => (
+                        <button
+                            type="button"
+                            data-tag-filter={tag}
+                            aria-pressed="false"
+                            class="tag-btn inline-flex items-center gap-1 min-h-[38px] sm:min-h-[34px] px-3 rounded-lg text-[13.5px] font-medium text-muted hover:text-ink whitespace-nowrap shrink-0 transition-colors"
+                        >
+                            <span>#{tag}</span>
+                            <span class="text-xs opacity-70 tabular-nums">{count}</span>
+                        </button>
+                    ))
+                }
+            </div>
+        </div>
+    </section>
+
+    <section aria-label="Post list">
+        {
+            posts.length > 0 ? (
+                <>
+                    <div id="postsList">
+                        {posts.map((post, idx) => <PostItem post={post} index={idx} />)}
+                    </div>
+
+                    <div id="emptyFilterState" class="hidden py-12 text-center space-y-3">
+                        <p class="text-[15px] text-muted">No posts match this filter.</p>
+                        <button
+                            id="resetFiltersBtn"
+                            type="button"
+                            class="inline-flex items-center min-h-[44px] px-4 rounded-lg border border-line text-sm font-semibold text-ink hover:bg-code-bg transition-colors"
+                        >
+                            Reset filters
+                        </button>
+                    </div>
+
+                    <nav
+                        id="paginationNav"
+                        aria-label="Pagination"
+                        class="hidden pt-8 flex-col items-center gap-3"
+                    >
+                        <div class="w-full flex items-center justify-between gap-2">
+                            <button
+                                id="prevPageBtn"
+                                type="button"
+                                class="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 rounded-lg border border-line text-sm font-medium text-ink hover:bg-code-bg disabled:opacity-40 disabled:hover:bg-transparent transition-colors"
+                            >
+                                <span aria-hidden="true">&lsaquo;</span>
+                                <span class="hidden sm:inline">Previous</span>
+                            </button>
+
+                            <div id="pageNumbers" class="flex items-center gap-1"></div>
+
+                            <button
+                                id="nextPageBtn"
+                                type="button"
+                                class="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 rounded-lg border border-line text-sm font-medium text-ink hover:bg-code-bg disabled:opacity-40 disabled:hover:bg-transparent transition-colors"
+                            >
+                                <span class="hidden sm:inline">Next</span>
+                                <span aria-hidden="true">&rsaquo;</span>
+                            </button>
+                        </div>
+                        <p id="paginationSummary" class="text-[13px] text-muted tabular-nums"></p>
+                    </nav>
+                </>
+            ) : (
+                <p class="py-12 text-[15px] text-muted">No published posts yet.</p>
+            )
+        }
+    </section>
+
+    <Newsletter />
 </BaseLayout>
+
+<script is:inline define:vars={{ pageSize }}>
+    (() => {
+        const items = Array.from(document.querySelectorAll(".post-item"));
+        const langButtons = Array.from(document.querySelectorAll(".lang-btn"));
+        const tagButtons = Array.from(document.querySelectorAll(".tag-btn"));
+        const emptyState = document.getElementById("emptyFilterState");
+        const resetBtn = document.getElementById("resetFiltersBtn");
+        const paginationNav = document.getElementById("paginationNav");
+        const prevBtn = document.getElementById("prevPageBtn");
+        const nextBtn = document.getElementById("nextPageBtn");
+        const pageNumbers = document.getElementById("pageNumbers");
+        const summary = document.getElementById("paginationSummary");
+
+        if (!items.length) return;
+
+        let activeLang = "all";
+        let activeTag = "all";
+        let currentPage = 1;
+
+        const setButtonStyles = (buttons, activeVal, attr) => {
+            buttons.forEach((btn) => {
+                const isActive = btn.getAttribute(attr) === activeVal;
+                btn.setAttribute("aria-pressed", String(isActive));
+                btn.classList.toggle("bg-aqua", isActive);
+                btn.classList.toggle("text-ink", isActive);
+                btn.classList.toggle("font-semibold", isActive);
+                btn.classList.toggle("text-muted", !isActive);
+                btn.classList.toggle("font-medium", !isActive);
+            });
+        };
+
+        const render = () => {
+            const matched = items.filter((el) => {
+                const elLang = el.getAttribute("data-lang") || "id";
+                const elTags = (el.getAttribute("data-tags") || "")
+                    .split(",")
+                    .filter(Boolean);
+                const langOk = activeLang === "all" || elLang === activeLang;
+                const tagOk = activeTag === "all" || elTags.includes(activeTag);
+                return langOk && tagOk;
+            });
+
+            const total = matched.length;
+            const totalPages = Math.max(1, Math.ceil(total / pageSize));
+            if (currentPage > totalPages) currentPage = totalPages;
+
+            const startIdx = (currentPage - 1) * pageSize;
+            const endIdx = startIdx + pageSize;
+            const visibleSet = new Set(matched.slice(startIdx, endIdx));
+
+            items.forEach((el) => {
+                el.classList.toggle("hidden", !visibleSet.has(el));
+            });
+
+            if (emptyState) {
+                emptyState.classList.toggle("hidden", total > 0);
+            }
+
+            if (paginationNav && prevBtn && nextBtn && pageNumbers && summary) {
+                if (totalPages > 1) {
+                    paginationNav.classList.remove("hidden");
+                    paginationNav.classList.add("flex");
+                    prevBtn.disabled = currentPage <= 1;
+                    nextBtn.disabled = currentPage >= totalPages;
+
+                    pageNumbers.innerHTML = "";
+                    for (let p = 1; p <= totalPages; p++) {
+                        const btn = document.createElement("button");
+                        btn.type = "button";
+                        btn.textContent = String(p);
+                        btn.setAttribute("aria-label", `Page ${p}`);
+                        if (p === currentPage) {
+                            btn.setAttribute("aria-current", "page");
+                            btn.className =
+                                "w-9 h-9 rounded-lg bg-aqua text-ink text-[13px] font-bold";
+                        } else {
+                            btn.className =
+                                "w-9 h-9 rounded-lg text-muted hover:text-ink hover:bg-code-bg text-[13px] font-medium transition-colors";
+                        }
+                        btn.addEventListener("click", () => {
+                            currentPage = p;
+                            render();
+                        });
+                        pageNumbers.appendChild(btn);
+                    }
+
+                    const from = startIdx + 1;
+                    const to = Math.min(endIdx, total);
+                    summary.textContent = `Showing ${from}-${to} of ${total} posts`;
+                } else {
+                    paginationNav.classList.add("hidden");
+                    paginationNav.classList.remove("flex");
+                }
+            }
+        };
+
+        langButtons.forEach((btn) => {
+            btn.addEventListener("click", () => {
+                activeLang = btn.getAttribute("data-lang-filter") || "all";
+                currentPage = 1;
+                setButtonStyles(langButtons, activeLang, "data-lang-filter");
+                render();
+            });
+        });
+
+        tagButtons.forEach((btn) => {
+            btn.addEventListener("click", () => {
+                activeTag = btn.getAttribute("data-tag-filter") || "all";
+                currentPage = 1;
+                setButtonStyles(tagButtons, activeTag, "data-tag-filter");
+                render();
+            });
+        });
+
+        if (resetBtn) {
+            resetBtn.addEventListener("click", () => {
+                activeLang = "all";
+                activeTag = "all";
+                currentPage = 1;
+                setButtonStyles(langButtons, activeLang, "data-lang-filter");
+                setButtonStyles(tagButtons, activeTag, "data-tag-filter");
+                render();
+            });
+        }
+
+        if (prevBtn) {
+            prevBtn.addEventListener("click", () => {
+                if (currentPage > 1) {
+                    currentPage -= 1;
+                    render();
+                }
+            });
+        }
+
+        if (nextBtn) {
+            nextBtn.addEventListener("click", () => {
+                currentPage += 1;
+                render();
+            });
+        }
+
+        render();
+    })();
+</script>

@@ -1,6 +1,7 @@
 ---
 import { getCollection } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import Newsletter from "../../components/Newsletter.astro";
 import PostItem from "../../components/PostItem.astro";
 
 export async function getStaticPaths() {
@@ -27,14 +28,38 @@ const { posts } = Astro.props;
 const currentTag = Astro.params.slug;
 ---
 
-<BaseLayout pageTitle=`Tagged Posts ${currentTag}`>
-    <section class="space-y-6">
-        <p class="text-2xl font-bold text-rainbow leading-relaxed">
-            <span class="text-slate-700 dark:text-slate-300">
-                Posts tagged with
-            </span>
-            <span>#{currentTag}</span>
+<BaseLayout pageTitle={`Tag #${currentTag}`}>
+    <div class="pt-6 pb-2">
+        <a
+            href="/"
+            class="inline-flex items-center min-h-[44px] text-sm font-medium text-muted underline underline-offset-4 decoration-1 hover:text-ink transition-colors"
+        >
+            &larr; All posts
+        </a>
+    </div>
+
+    <section class="pt-2 pb-6 border-b border-line-strong">
+        <h1 class="text-[28px] sm:text-[36px] font-extrabold tracking-[-0.025em] leading-tight text-ink">
+            #{currentTag}
+        </h1>
+        <p class="mt-1.5 font-mono text-[13.5px] text-muted">
+            {posts.length} {posts.length === 1 ? "post" : "posts"}
         </p>
-        {posts.map((post) => <PostItem post={post} />)}
     </section>
+
+    <section aria-label={`Posts tagged with ${currentTag}`}>
+        {
+            posts.length > 0 ? (
+                <div>
+                    {posts.map((post) => <PostItem post={post} />)}
+                </div>
+            ) : (
+                <p class="py-12 text-[15px] text-muted">
+                    No posts found for this tag.
+                </p>
+            )
+        }
+    </section>
+
+    <Newsletter />
 </BaseLayout>

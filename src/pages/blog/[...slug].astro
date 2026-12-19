@@ -1,39 +1,260 @@
 ---
+import { Image } from "astro:assets";
 import { getCollection } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import Newsletter from "../../components/Newsletter.astro";
 import Tag from "../../components/Tag.astro";
-import { format } from "../../lib/utils";
+import config from "../../config.json";
+import {
+    format,
+    getLanguageLabel,
+    getReadingTime,
+} from "../../lib/utils";
 
 export async function getStaticPaths() {
     const allPosts = await getCollection("blog");
-    var posts = allPosts.filter((p) => !p.data.draft);
-    return posts.map((post) => ({
+    const posts = allPosts
+        .filter((p) => !p.data.draft)
+        .sort(
+            (a, b) =>
+                b.data.publishDate.valueOf() - a.data.publishDate.valueOf(),
+        );
+
+    return posts.map((post, index) => ({
         params: { slug: post.slug },
-        props: { post },
+        props: {
+            post,
+            newerPost: index > 0 ? posts[index - 1] : null,
+            olderPost: index < posts.length - 1 ? posts[index + 1] : null,
+        },
     }));
 }
 
-const { post } = Astro.props;
+const { post, newerPost, olderPost } = Astro.props;
 const { Content } = await post.render();
+const readMinutes = getReadingTime(post.body);
+const langLabel = getLanguageLabel(post.data.lang ?? "id");
 ---
 
-<BaseLayout pageTitle={post.data.title}>
-    <section class="space-y-6">
-        <div class="space-y-3">
-            <p class="text-2xl text-rainbow leading-relaxed">
+<BaseLayout pageTitle={post.data.title} description={post.data.description}>
+    <div class="pt-6 pb-4">
+        <a
+            href="/"
+            class="inline-flex items-center min-h-[44px] text-sm font-medium text-muted underline underline-offset-4 decoration-1 hover:text-ink transition-colors"
+        >
+            &larr; All posts
+        </a>
+    </div>
+
+    <article class="pt-2">
+        <header data-reveal class="pb-7 border-b border-line-strong">
+            {
+                post.data.tags.length > 0 && (
+                    <div class="flex flex-wrap items-center gap-x-3 gap-y-1 mb-3">
+                        {post.data.tags.map((tag) => <Tag tag={tag} />)}
+                    </div>
+                )
+            }
+
+            <h1 class="text-[26px] sm:text-[32px] font-extrabold leading-[1.18] tracking-[-0.025em] text-ink">
                 {post.data.title}
-            </p>
-            <p class="text-slate-700 dark:text-slate-300 font-mono">
-                <time datetime={post.data.publishDate.toISOString()}>
-                    {format(post.data.publishDate, "yyyy/MM/dd HH:mm:ss")}
-                </time>
-            </p>
-            <div class="flex space-x-3">
-                {post.data.tags.map((tag) => <Tag tag={tag} />)}
+            </h1>
+
+            <div class="mt-5 flex items-center gap-3">
+                <img
+                    src="/avatar.png"
+                    alt={config.author}
+                    width="38"
+                    height="38"
+                    class="w-9 h-9 rounded-full object-cover shrink-0"
+                />
+                <div class="leading-snug">
+                    <p class="text-sm font-bold text-ink">{config.author}</p>
+                    <p class="text-[13.5px] text-muted flex flex-wrap items-center gap-x-3 gap-y-0.5">
+                        <time
+                            datetime={post.data.publishDate.toISOString()}
+                            class="font-mono tabular-nums"
+                        >
+                            {format(post.data.publishDate, "yyyy/MM/dd")}
+                        </time>
+                        <span>{readMinutes} min read</span>
+                        <span>{langLabel}</span>
+                    </p>
+                </div>
             </div>
-        </div>
-        <article class="prose dark:prose-invert">
+        </header>
+
+        {
+            post.data.cover && (
+                <figure
+                    data-reveal
+                    style="--reveal-delay: 80ms"
+                    class="mt-8 overflow-hidden rounded-xl border border-line shadow-[var(--shadow-media)]"
+                >
+                    <Image
+                        src={post.data.cover}
+                        alt={post.data.coverAlt ?? post.data.title}
+                        width={1400}
+                        fetchpriority="high"
+                        data-parallax-img
+                        class="w-full aspect-[16/9] object-cover"
+                    />
+                </figure>
+            )
+        }
+
+        <div data-reveal style="--reveal-delay: 140ms" class="prose prose-redesign pt-8">
             <Content />
-        </article>
-    </section>
+        </div>
+
+        <!-- Share this post -->
+        <div class="mt-12 pt-7 border-t border-line flex flex-wrap items-center gap-2.5">
+            <span class="text-sm font-bold text-ink mr-1 w-full sm:w-auto mb-1 sm:mb-0">
+                Share this post
+            </span>
+            <a
+                id="shareX"
+                href="#"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-1 min-h-[40px] px-3.5 rounded-lg border border-line text-sm font-medium text-ink hover:bg-code-bg transition-colors"
+            >
+                <span>X</span>
+                <span aria-hidden="true" class="text-xs opacity-70">&nearr;</span>
+            </a>
+            <a
+                id="shareLinkedIn"
+                href="#"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-1 min-h-[40px] px-3.5 rounded-lg border border-line text-sm font-medium text-ink hover:bg-code-bg transition-colors"
+            >
+                <span>LinkedIn</span>
+                <span aria-hidden="true" class="text-xs opacity-70">&nearr;</span>
+            </a>
+            <a
+                id="shareWhatsApp"
+                href="#"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-1 min-h-[40px] px-3.5 rounded-lg border border-line text-sm font-medium text-ink hover:bg-code-bg transition-colors"
+            >
+                <span>WhatsApp</span>
+                <span aria-hidden="true" class="text-xs opacity-70">&nearr;</span>
+            </a>
+            <button
+                id="copyLinkBtn"
+                type="button"
+                class="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 rounded-lg border border-line text-sm font-medium text-ink hover:bg-code-bg transition-colors"
+            >
+                <svg
+                    class="w-3.5 h-3.5 opacity-75"
+                    aria-hidden="true"
+                    xmlns="http://www.w3.org/2000/svg"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                >
+                    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+                    <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+                </svg>
+                <span id="copyLinkText">Copy link</span>
+            </button>
+        </div>
+
+        <!-- Post navigation -->
+        {
+            (olderPost || newerPost) && (
+                <nav
+                    aria-label="Post navigation"
+                    class="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3"
+                >
+                    {olderPost && (
+                        <a
+                            href={`/blog/${olderPost.slug}`}
+                            class="group block p-5 rounded-xl border border-line hover:border-line-strong transition-colors"
+                        >
+                            <span class="block text-[13px] text-muted">
+                                &lsaquo; Previous post
+                            </span>
+                            <span class="mt-1.5 block font-display text-base font-bold text-ink group-hover:underline underline-offset-4">
+                                {olderPost.data.title}
+                            </span>
+                        </a>
+                    )}
+
+                    {newerPost && (
+                        <a
+                            href={`/blog/${newerPost.slug}`}
+                            class:list={[
+                                "group block p-5 rounded-xl border border-line hover:border-line-strong sm:text-right transition-colors",
+                                !olderPost && "sm:col-start-2",
+                            ]}
+                        >
+                            <span class="block text-[13px] text-muted">
+                                Next post &rsaquo;
+                            </span>
+                            <span class="mt-1.5 block font-display text-base font-bold text-ink group-hover:underline underline-offset-4">
+                                {newerPost.data.title}
+                            </span>
+                        </a>
+                    )}
+                </nav>
+            )
+        }
+    </article>
+
+    <Newsletter />
 </BaseLayout>
+
+<script is:inline define:vars={{ postTitle: post.data.title }}>
+    (() => {
+        const url = window.location.href;
+        const encodedUrl = encodeURIComponent(url);
+        const encodedTitle = encodeURIComponent(postTitle);
+
+        const shareX = document.getElementById("shareX");
+        const shareLinkedIn = document.getElementById("shareLinkedIn");
+        const shareWhatsApp = document.getElementById("shareWhatsApp");
+        const copyBtn = document.getElementById("copyLinkBtn");
+        const copyText = document.getElementById("copyLinkText");
+
+        if (shareX) {
+            shareX.setAttribute(
+                "href",
+                `https://twitter.com/intent/tweet?text=${encodedTitle}&url=${encodedUrl}`,
+            );
+        }
+        if (shareLinkedIn) {
+            shareLinkedIn.setAttribute(
+                "href",
+                `https://www.linkedin.com/sharing/share-offsite/?url=${encodedUrl}`,
+            );
+        }
+        if (shareWhatsApp) {
+            shareWhatsApp.setAttribute(
+                "href",
+                `https://wa.me/?text=${encodedTitle}%20${encodedUrl}`,
+            );
+        }
+        if (copyBtn && copyText) {
+            copyBtn.addEventListener("click", async () => {
+                try {
+                    await navigator.clipboard.writeText(url);
+                    copyText.textContent = "Copied!";
+                    setTimeout(() => {
+                        copyText.textContent = "Copy link";
+                    }, 2000);
+                } catch {
+                    copyText.textContent = "Failed";
+                    setTimeout(() => {
+                        copyText.textContent = "Copy link";
+                    }, 2000);
+                }
+            });
+        }
+    })();
+</script>
