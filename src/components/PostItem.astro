@@ -27,14 +27,14 @@ const excerpt = getExcerpt(post.body, post.data.description);
     data-lang={lang}
     data-tags={post.data.tags.join(",")}
 >
-    <div class="group/card flex items-stretch gap-4 sm:gap-5">
+    <div class="group/card flex items-start gap-4 sm:gap-5">
         {
             post.data.cover && (
                 <a
                     href={`/blog/${post.slug}`}
                     tabindex="-1"
                     aria-hidden="true"
-                    class="relative block w-24 sm:w-32 min-h-[96px] shrink-0 self-stretch overflow-hidden rounded-lg border border-line shadow-[var(--shadow-media)]"
+                    class="relative block w-24 h-24 sm:w-[120px] sm:h-[120px] aspect-square shrink-0 overflow-hidden rounded-lg border border-line shadow-[var(--shadow-media)]"
                 >
                     <Image
                         src={post.data.cover}
@@ -46,7 +46,7 @@ const excerpt = getExcerpt(post.body, post.data.description);
             )
         }
 
-        <div class="flex-1 min-w-0 flex flex-col justify-between">
+        <div class="flex-1 min-w-0 flex flex-col justify-between sm:min-h-[120px]">
             <div>
                 <a
                     href={`/blog/${post.slug}`}
@@ -61,7 +61,7 @@ const excerpt = getExcerpt(post.body, post.data.description);
 
                 {
                     excerpt && (
-                        <p class="mt-1.5 text-[15px] leading-[1.6] text-muted">
+                        <p class="mt-1.5 text-[15px] leading-[1.55] text-muted line-clamp-2">
                             {excerpt}
                         </p>
                     )
