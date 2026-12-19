@@ -1,5 +1,5 @@
 ---
-import { Image } from "astro:assets";
+import { getImage, Image } from "astro:assets";
 import { getCollection } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Newsletter from "../../components/Newsletter.astro";
@@ -7,6 +7,7 @@ import Tag from "../../components/Tag.astro";
 import config from "../../config.json";
 import {
     format,
+    getExcerpt,
     getLanguageLabel,
     getReadingTime,
 } from "../../lib/utils";
@@ -34,9 +35,40 @@ const { post, newerPost, olderPost } = Astro.props;
 const { Content } = await post.render();
 const readMinutes = getReadingTime(post.body);
 const langLabel = getLanguageLabel(post.data.lang ?? "id");
+const postDescription = getExcerpt(post.body, post.data.description, 160);
+const ogImageAsset = post.data.cover
+    ? await getImage({ src: post.data.cover, width: 1200, format: "jpg" })
+    : null;
+const ogImage = ogImageAsset?.src ?? "/avatar.png";
+const siteUrl = Astro.site ?? new URL("https://write.fatkur.id");
+const postUrl = new URL(`/blog/${post.slug}/`, siteUrl).toString();
+const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline: post.data.title,
+    description: postDescription,
+    datePublished: post.data.publishDate.toISOString(),
+    inLanguage: post.data.lang ?? "id",
+    url: postUrl,
+    image: new URL(ogImage, siteUrl).toString(),
+    author: {
+        "@type": "Person",
+        name: config.author,
+        url: config.personal_website,
+    },
+    keywords: post.data.tags.join(", "),
+};
 ---
 
-<BaseLayout pageTitle={post.data.title} description={post.data.description}>
+<BaseLayout
+    pageTitle={post.data.title}
+    description={postDescription}
+    image={ogImage}
+    type="article"
+    publishedTime={post.data.publishDate.toISOString()}
+    tags={post.data.tags}
+    jsonLd={jsonLd}
+>
     <div class="pt-6 pb-4">
         <a
             href="/"
