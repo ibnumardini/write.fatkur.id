@@ -1,27 +1,397 @@
 ---
 import Footer from "../components/Footer.astro";
 import Header from "../components/Header.astro";
-const { pageTitle } = Astro.props;
 import config from "../config.json";
+
+interface Props {
+    pageTitle: string;
+    description?: string;
+}
+
+const { pageTitle, description = config.description } = Astro.props;
 ---
 
-<html class="">
+<!doctype html>
+<html lang="en">
     <head>
-        <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
         <meta name="author" content={config.author} />
-        <meta name="description" content={config.description} />
+        <meta name="description" content={description} />
         <meta name="robots" content="index, follow" />
-        <title>{pageTitle + " | " + config.title}</title>
+        <title>{pageTitle === "Home" ? config.title : `${pageTitle} | ${config.title}`}</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;500&family=Schibsted+Grotesk:ital,wght@0,400..700;1,400..700&display=swap"
+            rel="stylesheet"
+        />
+        <script is:inline>
+            (() => {
+                const stored = typeof localStorage !== "undefined" ? localStorage.getItem("theme") : null;
+                const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+                const theme = stored || (prefersDark ? "dark" : "light");
+                document.documentElement.classList.toggle("dark", theme === "dark");
+            })();
+        </script>
     </head>
-    <body class="bg-white dark:bg-slate-900 dark:text-white font-sans">
-        <div class="flex flex-col mx-auto max-w-screen-sm px-6 min-h-screen">
+    <body class="bg-canvas text-body font-sans antialiased">
+        <div class="flex flex-col mx-auto max-w-[740px] px-5 sm:px-6 min-h-[100dvh]">
             <Header />
             <main class="flex-grow">
                 <slot />
             </main>
             <Footer />
         </div>
+        <script is:inline>
+            (() => {
+                const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+                const reveals = Array.from(document.querySelectorAll("[data-reveal]"));
+
+                if (reduced) {
+                    reveals.forEach((el) => el.classList.add("is-visible"));
+                    return;
+                }
+
+                // Soft scroll reveal via IntersectionObserver
+                if ("IntersectionObserver" in window && reveals.length) {
+                    const io = new IntersectionObserver(
+                        (entries) => {
+                            entries.forEach((entry) => {
+                                if (entry.isIntersecting) {
+                                    entry.target.classList.add("is-visible");
+                                    io.unobserve(entry.target);
+                                }
+                            });
+                        },
+                        { threshold: 0.06, rootMargin: "0px 0px -24px 0px" },
+                    );
+                    reveals.forEach((el) => io.observe(el));
+                } else {
+                    reveals.forEach((el) => el.classList.add("is-visible"));
+                }
+
+                // Subtle GPU-only parallax for hero & article cover
+                const hero = document.querySelector("[data-parallax-hero]");
+                const coverImgs = Array.from(document.querySelectorAll("[data-parallax-img]"));
+                if (!hero && !coverImgs.length) return;
+
+                let ticking = false;
+                const updateParallax = () => {
+                    ticking = false;
+                    const scrollY = window.scrollY || 0;
+
+                    if (hero) {
+                        const shift = Math.min(scrollY * 0.14, 28);
+                        hero.style.transform = `translate3d(0, ${shift.toFixed(1)}px, 0)`;
+                    }
+
+                    const vh = window.innerHeight || 800;
+                    coverImgs.forEach((img) => {
+                        const rect = img.parentElement?.getBoundingClientRect();
+                        if (!rect || rect.bottom < 0 || rect.top > vh) return;
+                        const progress = (rect.top + rect.height * 0.5 - vh * 0.5) / vh;
+                        const offset = Math.max(-24, Math.min(24, progress * -32));
+                        img.style.transform = `translate3d(0, ${offset.toFixed(1)}px, 0) scale(1.08)`;
+                    });
+                };
+
+                const onScroll = () => {
+                    if (!ticking) {
+                        ticking = true;
+                        requestAnimationFrame(updateParallax);
+                    }
+                };
+
+                updateParallax();
+                window.addEventListener("scroll", onScroll, { passive: true });
+            })();
+        </script>
     </body>
 </html>
+
+<style is:global>
+    :root {
+        --bg: #ffffff;
+        --ink: #0b353e;
+        --text: #223036;
+        --muted: #5e6d72;
+        --border: #eaf0f1;
+        --border-strong: #c5d6da;
+        --aqua: #b5e4ec;
+        --card-aqua: #d2eff4;
+        --code-bg: #f2f7f8;
+        --btn-bg: #0b353e;
+        --btn-text: #ffffff;
+        --btn-hover: #134a56;
+        --input-bg: #ffffff;
+        --shadow-media: 0 4px 20px rgba(11, 53, 62, 0.08), 0 1px 3px rgba(11, 53, 62, 0.05);
+    }
+
+    :root.dark {
+        --bg: #0b1b1f;
+        --ink: #f2f6f7;
+        --text: #dce6e8;
+        --muted: #8ea4aa;
+        --border: #182d33;
+        --border-strong: #2b474f;
+        --aqua: #1d535e;
+        --card-aqua: #133840;
+        --code-bg: #10262c;
+        --btn-bg: #b5e4ec;
+        --btn-text: #0b1b1f;
+        --btn-hover: #cbebf1;
+        --input-bg: #0e2b31;
+        --shadow-media: 0 6px 24px rgba(0, 0, 0, 0.35), 0 1px 3px rgba(0, 0, 0, 0.25);
+    }
+
+    html {
+        scroll-behavior: smooth;
+    }
+
+    h1,
+    h2,
+    h3,
+    h4 {
+        font-family: "Bricolage Grotesque", "Schibsted Grotesk", system-ui, sans-serif;
+    }
+
+    a[href],
+    button:not(:disabled),
+    summary,
+    select,
+    label[for] {
+        cursor: pointer;
+    }
+
+    button:disabled,
+    input:disabled,
+    select:disabled {
+        cursor: not-allowed;
+    }
+
+    :focus-visible {
+        outline: 2px solid var(--ink);
+        outline-offset: 2px;
+        border-radius: 4px;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+        display: none;
+    }
+    .no-scrollbar {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+    }
+
+    /* Markdown style guide from REDESIGN/Panduan gaya Markdown.png */
+    .prose-redesign {
+        font-size: 0.96875rem; /* 15.5px mobile */
+        line-height: 1.7;
+        max-width: 680px;
+        color: var(--text);
+        --tw-prose-body: var(--text);
+        --tw-prose-headings: var(--ink);
+        --tw-prose-lead: var(--muted);
+        --tw-prose-links: var(--ink);
+        --tw-prose-bold: var(--ink);
+        --tw-prose-counters: var(--muted);
+        --tw-prose-bullets: var(--ink);
+        --tw-prose-hr: var(--border);
+        --tw-prose-quotes: var(--text);
+        --tw-prose-quote-borders: var(--aqua);
+        --tw-prose-captions: var(--muted);
+        --tw-prose-code: var(--ink);
+        --tw-prose-pre-code: var(--text);
+        --tw-prose-pre-bg: var(--code-bg);
+        --tw-prose-th-borders: var(--border-strong);
+        --tw-prose-td-borders: var(--border);
+    }
+
+    @media (min-width: 640px) {
+        .prose-redesign {
+            font-size: 1.03125rem; /* 16.5px desktop */
+            line-height: 1.7;
+        }
+    }
+
+    .prose-redesign h2 {
+        font-size: 1.28125rem; /* 20.5px */
+        font-weight: 700;
+        line-height: 1.28;
+        letter-spacing: -0.02em;
+        color: var(--ink);
+        margin-top: 2em;
+        margin-bottom: 0.65em;
+    }
+
+    .prose-redesign h3 {
+        font-size: 1.125rem; /* 18px */
+        font-weight: 700;
+        line-height: 1.32;
+        letter-spacing: -0.015em;
+        color: var(--ink);
+        margin-top: 1.7em;
+        margin-bottom: 0.5em;
+    }
+
+    .prose-redesign h4 {
+        font-size: 0.96875rem;
+        font-weight: 700;
+        color: var(--ink);
+        margin-top: 1.4em;
+        margin-bottom: 0.45em;
+    }
+
+    .prose-redesign p {
+        margin-top: 1.2em;
+        margin-bottom: 1.2em;
+    }
+
+    .prose-redesign strong {
+        background-color: var(--aqua);
+        color: var(--ink);
+        font-weight: 700;
+        padding: 0.06em 0.32em;
+        border-radius: 4px;
+        -webkit-box-decoration-break: clone;
+        box-decoration-break: clone;
+    }
+
+    .prose-redesign a {
+        color: var(--ink);
+        text-decoration: underline;
+        text-decoration-thickness: 1.5px;
+        text-underline-offset: 3px;
+        font-weight: 500;
+    }
+
+    .prose-redesign a:hover {
+        opacity: 0.75;
+    }
+
+    .prose-redesign code {
+        font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+        font-size: 0.85em;
+        background-color: var(--code-bg);
+        border: 1px solid var(--border);
+        color: var(--ink);
+        padding: 0.12em 0.38em;
+        border-radius: 5px;
+        font-weight: 400;
+    }
+
+    .prose-redesign code::before,
+    .prose-redesign code::after {
+        content: none;
+    }
+
+    .prose-redesign pre {
+        background-color: var(--code-bg);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 1rem 1.25rem;
+        overflow-x: auto;
+    }
+
+    .prose-redesign pre code {
+        background-color: transparent;
+        border: 0;
+        padding: 0;
+        font-size: 0.875rem;
+        line-height: 1.65;
+    }
+
+    .prose-redesign kbd {
+        font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+        font-size: 0.78em;
+        padding: 0.12em 0.42em;
+        border: 1px solid var(--border);
+        border-radius: 5px;
+        background-color: var(--bg);
+        box-shadow: 0 1px 0 var(--border);
+        color: var(--ink);
+    }
+
+    .prose-redesign blockquote {
+        font-style: normal;
+        font-weight: 400;
+        border-left: 3px solid var(--aqua);
+        padding-left: 1.1rem;
+        color: var(--text);
+    }
+
+    .prose-redesign blockquote p::before,
+    .prose-redesign blockquote p::after {
+        content: none;
+    }
+
+    .prose-redesign hr {
+        border-color: var(--border);
+        margin-top: 2rem;
+        margin-bottom: 2rem;
+    }
+
+    .prose-redesign table {
+        width: 100%;
+        font-size: 0.9375rem;
+        border-collapse: collapse;
+    }
+
+    .prose-redesign thead {
+        border-bottom: 1.5px solid var(--border-strong);
+    }
+
+    .prose-redesign th {
+        color: var(--ink);
+        font-weight: 700;
+        text-align: left;
+        padding: 0.65rem 0.75rem 0.65rem 0;
+    }
+
+    .prose-redesign td {
+        padding: 0.75rem 0.75rem 0.75rem 0;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .prose-redesign img {
+        border-radius: 10px;
+        box-shadow: var(--shadow-media);
+    }
+
+    [data-reveal] {
+        opacity: 0;
+        transform: translate3d(0, 14px, 0);
+        transition:
+            opacity 520ms cubic-bezier(0.22, 1, 0.36, 1),
+            transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+        transition-delay: var(--reveal-delay, 0ms);
+    }
+
+    [data-reveal].is-visible {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+
+    [data-parallax-hero],
+    [data-parallax-img] {
+        will-change: transform;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        html {
+            scroll-behavior: auto;
+        }
+        [data-reveal] {
+            opacity: 1 !important;
+            transform: none !important;
+        }
+        *,
+        *::before,
+        *::after {
+            transition-duration: 0.01ms !important;
+            animation-duration: 0.01ms !important;
+        }
+    }
+</style>

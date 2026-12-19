@@ -1,6 +1,11 @@
 {
   "title": "Fatkur's Writing",
+  "brand": "Fatkur's",
   "author": "Muhammad Fatkurozi",
-  "description": "A collection of things from my journey and experiences.",
-  "personal_website": "https://ibnu.mardini.dev/"
+  "description": "A more personal blog and journal.",
+  "personal_website": "https://ibnu.mardini.dev/",
+  "email": "dev.ibnumardini@gmail.com",
+  "github": "https://github.com/ibnumardini",
+  "x": "https://x.com/ibnumardini",
+  "newsletter_action": ""
 }
