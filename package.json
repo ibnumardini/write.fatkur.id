@@ -6,7 +6,7 @@
     "start": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "new": "node ./scripts/new-post.js"
+    "new": "bun ./scripts/new-post.js"
   },
   "dependencies": {
     "@astrojs/tailwind": "^5.1.0",
