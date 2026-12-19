@@ -72,9 +72,10 @@ const pageSize = 5;
 
             <!-- Topic filter strip -->
             <div
+                id="topicFilterStrip"
                 role="group"
                 aria-label="Filter by topic"
-                class="flex items-center gap-1 overflow-x-auto no-scrollbar pb-0.5 sm:pb-0"
+                class="flex items-center gap-1 overflow-x-auto no-scrollbar pb-0.5 sm:pb-0 cursor-grab active:cursor-grabbing select-none"
             >
                 <button
                     type="button"
@@ -164,6 +165,7 @@ const pageSize = 5;
         const items = Array.from(document.querySelectorAll(".post-item"));
         const langButtons = Array.from(document.querySelectorAll(".lang-btn"));
         const tagButtons = Array.from(document.querySelectorAll(".tag-btn"));
+        const topicStrip = document.getElementById("topicFilterStrip");
         const emptyState = document.getElementById("emptyFilterState");
         const resetBtn = document.getElementById("resetFiltersBtn");
         const paginationNav = document.getElementById("paginationNav");
@@ -298,6 +300,61 @@ const pageSize = 5;
                 currentPage += 1;
                 render();
             });
+        }
+
+        // Mouse drag-to-scroll and wheel-to-scroll for topic filter strip
+        if (topicStrip) {
+            let isDown = false;
+            let startX = 0;
+            let startScrollLeft = 0;
+            let dragged = false;
+
+            topicStrip.addEventListener("mousedown", (e) => {
+                if (e.button !== 0) return;
+                isDown = true;
+                dragged = false;
+                startX = e.pageX - topicStrip.offsetLeft;
+                startScrollLeft = topicStrip.scrollLeft;
+            });
+
+            window.addEventListener("mousemove", (e) => {
+                if (!isDown) return;
+                const x = e.pageX - topicStrip.offsetLeft;
+                const walk = x - startX;
+                if (Math.abs(walk) > 4) dragged = true;
+                if (dragged) {
+                    e.preventDefault();
+                    topicStrip.scrollLeft = startScrollLeft - walk;
+                }
+            });
+
+            window.addEventListener("mouseup", () => {
+                isDown = false;
+            });
+
+            topicStrip.addEventListener(
+                "click",
+                (e) => {
+                    if (dragged) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        dragged = false;
+                    }
+                },
+                true,
+            );
+
+            topicStrip.addEventListener(
+                "wheel",
+                (e) => {
+                    if (topicStrip.scrollWidth <= topicStrip.clientWidth) return;
+                    if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+                        e.preventDefault();
+                        topicStrip.scrollLeft += e.deltaY;
+                    }
+                },
+                { passive: false },
+            );
         }
 
         render();
