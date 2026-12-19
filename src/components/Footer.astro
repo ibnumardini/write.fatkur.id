@@ -6,7 +6,7 @@ const personalHost = new URL(config.personal_website).hostname;
 
 const links = [
     config.email ? { label: "Email", href: `mailto:${config.email}`, external: false } : null,
-    config.github ? { label: "GitHub", href: config.github, external: true } : null,
+    config.medium ? { label: "Medium", href: config.medium, external: true } : null,
     config.x ? { label: "X", href: config.x, external: true } : null,
 ].filter(Boolean) as { label: string; href: string; external: boolean }[];
 ---

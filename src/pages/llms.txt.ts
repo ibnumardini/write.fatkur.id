@@ -37,7 +37,7 @@ export const GET: APIRoute = async ({ site }) => {
         "",
         `- Author: ${config.author}`,
         `- Website: ${config.personal_website}`,
-        config.github ? `- GitHub: ${config.github}` : null,
+        config.medium ? `- Medium: ${config.medium}` : null,
         config.x ? `- X: ${config.x}` : null,
         config.email ? `- Email: mailto:${config.email}` : null,
         `- Sitemap: ${new URL("/sitemap.xml", base).toString()}`,
