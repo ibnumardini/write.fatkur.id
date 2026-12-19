@@ -2,30 +2,41 @@
 import config from "../config.json";
 
 const year = new Date().getFullYear();
+const personalHost = new URL(config.personal_website).hostname;
+
+const links = [
+    config.email ? { label: "Email", href: `mailto:${config.email}`, external: false } : null,
+    config.github ? { label: "GitHub", href: config.github, external: true } : null,
+    config.x ? { label: "X", href: config.x, external: true } : null,
+].filter(Boolean) as { label: string; href: string; external: boolean }[];
 ---
 
 <footer
-  class="flex justify-between items-center py-12 font-mono text-sm text-slate-600"
+    class="mt-16 py-6 sm:py-7 border-t border-line flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 sm:gap-4 text-[13.5px] sm:text-sm text-muted"
 >
-  <p>
-    Copyright &copy; {year} | All rights reserved.
-  </p>
-  <p class="text-center">
-    <a target="_blank" href={config.personal_website}>
-      <svg
-        class="inline-block"
-        width="20"
-        viewBox="0 0 24 24"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-      >
-        <path
-          d="M5.3163 19.4384C5.92462 18.0052 7.34492 17 9 17H15C16.6551 17 18.0754 18.0052 18.6837 19.4384M16 9.5C16 11.7091 14.2091 13.5 12 13.5C9.79086 13.5 8 11.7091 8 9.5C8 7.29086 9.79086 5.5 12 5.5C14.2091 5.5 16 7.29086 16 9.5ZM22 12C22 17.5228 17.5228 22 12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2C17.5228 2 22 6.47715 22 12Z"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"></path>
-      </svg>
-    </a>
-  </p>
+    <p>&copy; {year} {config.author}</p>
+
+    <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+        {
+            links.map((item) => (
+                <a
+                    href={item.href}
+                    target={item.external ? "_blank" : undefined}
+                    rel={item.external ? "noopener noreferrer" : undefined}
+                    class="inline-flex items-center py-1.5 -my-1.5 text-ink underline underline-offset-4 decoration-1 hover:opacity-70 transition-opacity"
+                >
+                    {item.label}
+                </a>
+            ))
+        }
+        <a
+            href={config.personal_website}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`${config.author}'s personal website (${personalHost}, opens in a new tab)`}
+            class="inline-flex items-center py-1.5 -my-1.5 text-ink underline underline-offset-4 decoration-1 hover:opacity-70 transition-opacity"
+        >
+            {personalHost}&nbsp;&nearr;
+        </a>
+    </div>
 </footer>

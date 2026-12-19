@@ -1,0 +1,88 @@
+---
+import config from "../config.json";
+const action = config.newsletter_action || "";
+---
+
+<section
+    aria-labelledby="newsletter-heading"
+    data-reveal
+    class="mt-16 rounded-2xl bg-card-aqua px-6 py-7 sm:px-8 sm:py-8"
+>
+    <h2
+        id="newsletter-heading"
+        class="text-[20px] sm:text-[22px] font-bold tracking-tight text-ink"
+    >
+        Get new posts by email
+    </h2>
+    <p class="mt-1 text-[14.5px] text-body/80">
+        One email when a new post is up. Unsubscribe anytime.
+    </p>
+
+    <form
+        id="newsletterForm"
+        action={action || undefined}
+        method={action ? "post" : undefined}
+        class="mt-5"
+        novalidate
+    >
+        <label
+            for="newsletter-email"
+            class="block text-[13px] font-semibold text-ink mb-2"
+        >
+            Email address
+        </label>
+        <div class="flex flex-col sm:flex-row gap-2.5">
+            <input
+                id="newsletter-email"
+                name="email"
+                type="email"
+                required
+                autocomplete="email"
+                placeholder="you@example.com"
+                class="flex-1 min-h-[44px] px-3.5 rounded-lg bg-input-bg text-sm text-ink placeholder:text-muted border border-line focus:border-line-strong"
+            />
+            <button
+                type="submit"
+                class="min-h-[44px] px-5 rounded-lg bg-btn-bg text-btn-text text-sm font-bold hover:bg-btn-hover active:opacity-90 transition-colors shrink-0"
+            >
+                Subscribe
+            </button>
+        </div>
+        <p
+            id="newsletterStatus"
+            role="status"
+            aria-live="polite"
+            class="mt-2.5 text-[13px] text-ink hidden"
+        >
+        </p>
+    </form>
+</section>
+
+<script is:inline define:vars={{ hasAction: Boolean(action) }}>
+    (() => {
+        const form = document.getElementById("newsletterForm");
+        const input = document.getElementById("newsletter-email");
+        const status = document.getElementById("newsletterStatus");
+        if (!form || !input || !status) return;
+
+        form.addEventListener("submit", (event) => {
+            const value = input.value.trim();
+            if (!value || !input.checkValidity()) {
+                event.preventDefault();
+                status.textContent = "Please enter a valid email address.";
+                status.classList.remove("hidden");
+                input.focus();
+                return;
+            }
+
+            if (!hasAction) {
+                // TODO: set newsletter_action in src/config.json to connect a live provider
+                event.preventDefault();
+                status.textContent =
+                    "Email subscriptions are coming soon. Thanks for your interest.";
+                status.classList.remove("hidden");
+                input.value = "";
+            }
+        });
+    })();
+</script>
