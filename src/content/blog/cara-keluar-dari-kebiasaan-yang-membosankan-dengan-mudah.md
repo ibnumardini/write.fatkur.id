@@ -3,6 +3,8 @@ title: "Cara Keluar dari Kebiasaan yang Membosankan dengan Mudah"
 publishDate: 2021-08-03T00:00:00.000Z
 draft: false
 tags: ["self-improvement", "tips"]
+cover: "../../images/cara-keluar-dari-kebiasaan-yang-membosankan-dengan-mudah.jpg"
+coverAlt: "Ilustrasi astronot melangkah keluar dari rutinitas kantor abu-abu menuju jalan alam yang berwarna"
 ---
 
 [Old post here](https://telegra.ph/Cara-keluar-dari-kebiasaan-yang-membosakan-08-03)
