@@ -1,6 +1,7 @@
 ---
 import { getImage, Image } from "astro:assets";
 import { getCollection } from "astro:content";
+import avatarImg from "../../images/avatar.png";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Newsletter from "../../components/Newsletter.astro";
 import Tag from "../../components/Tag.astro";
@@ -84,7 +85,7 @@ const jsonLd = {
     </div>
 
     <article>
-        <header data-reveal class="pb-6 sm:pb-8 border-b border-line-strong">
+        <header class="pb-6 sm:pb-8 border-b border-line-strong">
             {
                 post.data.tags.length > 0 && (
                     <div class="flex flex-wrap items-center gap-x-3 gap-y-1 mb-3">
@@ -98,11 +99,15 @@ const jsonLd = {
             </h1>
 
             <div class="mt-5 sm:mt-6 flex items-center gap-3">
-                <img
-                    src="/avatar.png"
+                <Image
+                    src={avatarImg}
                     alt={config.author}
-                    width="38"
-                    height="38"
+                    width={72}
+                    height={72}
+                    format="webp"
+                    quality={80}
+                    loading="eager"
+                    decoding="async"
                     class="w-9 h-9 rounded-full object-cover shrink-0"
                 />
                 <div class="leading-snug">
@@ -124,14 +129,16 @@ const jsonLd = {
         {
             post.data.cover && (
                 <figure
-                    data-reveal
-                    style="--reveal-delay: 80ms"
                     class="mt-6 sm:mt-8 overflow-hidden rounded-xl border border-line shadow-[var(--shadow-media)]"
                 >
                     <Image
                         src={post.data.cover}
                         alt={post.data.coverAlt ?? post.data.title}
-                        width={1400}
+                        widths={[480, 760, 1200]}
+                        sizes="(min-width: 760px) 700px, calc(100vw - 2rem)"
+                        format="webp"
+                        quality={72}
+                        loading="eager"
                         fetchpriority="high"
                         data-parallax-img
                         class="w-full aspect-[16/9] object-cover"

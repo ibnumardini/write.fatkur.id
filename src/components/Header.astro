@@ -1,4 +1,6 @@
 ---
+import { Image } from "astro:assets";
+import avatarImg from "../images/avatar.png";
 import config from "../config.json";
 import ThemeIcon from "./ThemeIcon.astro";
 
@@ -10,11 +12,15 @@ const hasSocial = Boolean(config.email || config.medium || config.x);
         href="/"
         class="inline-flex items-center gap-2.5 min-h-[44px] font-display text-[20px] sm:text-[21px] font-extrabold tracking-tight text-ink hover:opacity-80 transition-opacity"
     >
-        <img
-            src="/avatar.png"
+        <Image
+            src={avatarImg}
             alt={config.author}
-            width="32"
-            height="32"
+            width={64}
+            height={64}
+            format="webp"
+            quality={80}
+            loading="eager"
+            decoding="async"
             class="w-8 h-8 rounded-full object-cover shrink-0"
         />
         <span>{config.brand}</span>
