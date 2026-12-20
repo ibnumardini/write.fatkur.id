@@ -29,7 +29,7 @@ const currentTag = Astro.params.slug;
 ---
 
 <BaseLayout pageTitle={`Tag #${currentTag}`}>
-    <div class="pt-6 pb-2">
+    <div class="pt-4 pb-2 sm:pt-7 sm:pb-3">
         <a
             href="/"
             class="inline-flex items-center min-h-[44px] text-sm font-medium text-muted underline underline-offset-4 decoration-1 hover:text-ink transition-colors"
@@ -38,7 +38,7 @@ const currentTag = Astro.params.slug;
         </a>
     </div>
 
-    <section class="pt-2 pb-6 border-b border-line-strong">
+    <section class="pt-2 pb-5 sm:pb-7 border-b border-line-strong">
         <h1 class="text-[28px] sm:text-[36px] font-extrabold tracking-[-0.025em] leading-tight text-ink">
             #{currentTag}
         </h1>

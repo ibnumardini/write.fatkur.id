@@ -21,20 +21,20 @@ const excerpt = getExcerpt(post.body, post.data.description);
 ---
 
 <article
-    class="post-item py-6 border-b border-line"
+    class="post-item py-5 sm:py-7 border-b border-line"
     data-reveal
     style={`--reveal-delay: ${revealDelay}`}
     data-lang={lang}
     data-tags={post.data.tags.join(",")}
 >
-    <div class="group/card flex items-start gap-4 sm:gap-5">
+    <div class="group/card flex items-start gap-3.5 sm:gap-6">
         {
             post.data.cover && (
                 <a
                     href={`/blog/${post.slug}`}
                     tabindex="-1"
                     aria-hidden="true"
-                    class="relative block w-24 h-24 sm:w-[120px] sm:h-[120px] aspect-square shrink-0 overflow-hidden rounded-lg border border-line shadow-[var(--shadow-media)]"
+                    class="relative block w-20 h-20 sm:w-[120px] sm:h-[120px] aspect-square shrink-0 overflow-hidden rounded-lg border border-line shadow-[var(--shadow-media)]"
                 >
                     <Image
                         src={post.data.cover}
@@ -61,14 +61,14 @@ const excerpt = getExcerpt(post.body, post.data.description);
 
                 {
                     excerpt && (
-                        <p class="mt-1.5 text-[15px] leading-[1.55] text-muted line-clamp-2">
+                        <p class="mt-2 text-[15px] leading-[1.55] text-muted line-clamp-2">
                             {excerpt}
                         </p>
                     )
                 }
             </div>
 
-            <div class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13.5px]">
+            <div class="mt-3.5 sm:mt-4 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[13.5px]">
                 <time
                     datetime={post.data.publishDate.toISOString()}
                     class="font-mono text-[13px] tabular-nums text-muted"
@@ -79,7 +79,7 @@ const excerpt = getExcerpt(post.body, post.data.description);
                     post.data.tags.map((tag) => (
                         <a
                             href={`/tag/${tag}`}
-                            class="font-semibold text-ink hover:underline underline-offset-4"
+                            class="inline-flex items-center py-1 -my-1 font-semibold text-ink hover:underline underline-offset-4"
                         >
                             #{tag}
                         </a>

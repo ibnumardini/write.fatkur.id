@@ -25,8 +25,8 @@ const pageSize = 5;
 ---
 
 <BaseLayout pageTitle={pageTitle}>
-    <section data-parallax-hero class="pt-14 sm:pt-20 pb-10 sm:pb-14">
-        <div data-reveal class="flex flex-col sm:flex-row sm:items-end gap-4 sm:gap-7">
+    <section data-parallax-hero class="pt-7 pb-7 sm:pt-10 sm:pb-9 md:pt-12 md:pb-10">
+        <div data-reveal class="flex flex-col sm:flex-row sm:items-end gap-3 sm:gap-7">
             <h1 class="font-display text-[64px] sm:text-[96px] font-extrabold tracking-[-0.045em] leading-[0.88] text-ink">
                 Writing
             </h1>
@@ -36,19 +36,19 @@ const pageSize = 5;
         </div>
     </section>
 
-    <section aria-label="Filter posts" data-reveal style="--reveal-delay: 80ms" class="pb-3.5 border-b border-line-strong">
-        <div class="flex flex-col sm:flex-row sm:items-center gap-2.5">
+    <section aria-label="Filter posts" data-reveal style="--reveal-delay: 80ms" class="pb-4 sm:pb-5 border-b border-line-strong">
+        <div class="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-3.5">
             <!-- Language segmented control -->
             <div
                 role="group"
                 aria-label="Filter by language"
-                class="inline-flex items-center self-start p-0.5 rounded-lg border border-line bg-canvas shrink-0"
+                class="inline-flex items-center self-start p-1 gap-0.5 rounded-lg border border-line bg-canvas shrink-0"
             >
                 <button
                     type="button"
                     data-lang-filter="all"
                     aria-pressed="true"
-                    class="lang-btn min-h-[36px] sm:min-h-[34px] px-3 rounded-md text-[13.5px] font-semibold bg-aqua text-ink transition-colors"
+                    class="lang-btn min-h-[44px] sm:min-h-[36px] px-3.5 rounded-md text-[13.5px] font-semibold bg-aqua text-ink transition-colors"
                 >
                     All
                 </button>
@@ -56,7 +56,7 @@ const pageSize = 5;
                     type="button"
                     data-lang-filter="en"
                     aria-pressed="false"
-                    class="lang-btn min-h-[36px] sm:min-h-[34px] px-3 rounded-md text-[13.5px] font-medium text-muted hover:text-ink transition-colors"
+                    class="lang-btn min-h-[44px] sm:min-h-[36px] px-3.5 rounded-md text-[13.5px] font-medium text-muted hover:text-ink transition-colors"
                 >
                     EN
                 </button>
@@ -64,7 +64,7 @@ const pageSize = 5;
                     type="button"
                     data-lang-filter="id"
                     aria-pressed="false"
-                    class="lang-btn min-h-[36px] sm:min-h-[34px] px-3 rounded-md text-[13.5px] font-medium text-muted hover:text-ink transition-colors"
+                    class="lang-btn min-h-[44px] sm:min-h-[36px] px-3.5 rounded-md text-[13.5px] font-medium text-muted hover:text-ink transition-colors"
                 >
                     ID
                 </button>
@@ -75,13 +75,13 @@ const pageSize = 5;
                 id="topicFilterStrip"
                 role="group"
                 aria-label="Filter by topic"
-                class="flex items-center gap-1 overflow-x-auto no-scrollbar pb-0.5 sm:pb-0 cursor-grab active:cursor-grabbing select-none"
+                class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 sm:py-0 cursor-grab active:cursor-grabbing select-none"
             >
                 <button
                     type="button"
                     data-tag-filter="all"
                     aria-pressed="true"
-                    class="tag-btn inline-flex items-center gap-1.5 min-h-[38px] sm:min-h-[34px] px-3 rounded-lg text-[13.5px] font-semibold bg-aqua text-ink whitespace-nowrap shrink-0 transition-colors"
+                    class="tag-btn inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[36px] px-3.5 rounded-lg text-[13.5px] font-semibold bg-aqua text-ink whitespace-nowrap shrink-0 transition-colors"
                 >
                     <span>All topics</span>
                     <span class="text-xs opacity-75 tabular-nums">{totalPosts}</span>
@@ -92,7 +92,7 @@ const pageSize = 5;
                             type="button"
                             data-tag-filter={tag}
                             aria-pressed="false"
-                            class="tag-btn inline-flex items-center gap-1 min-h-[38px] sm:min-h-[34px] px-3 rounded-lg text-[13.5px] font-medium text-muted hover:text-ink whitespace-nowrap shrink-0 transition-colors"
+                            class="tag-btn inline-flex items-center gap-1 min-h-[44px] sm:min-h-[36px] px-3.5 rounded-lg text-[13.5px] font-medium text-muted hover:text-ink whitespace-nowrap shrink-0 transition-colors"
                         >
                             <span>#{tag}</span>
                             <span class="text-xs opacity-70 tabular-nums">{count}</span>
@@ -125,13 +125,13 @@ const pageSize = 5;
                     <nav
                         id="paginationNav"
                         aria-label="Pagination"
-                        class="hidden pt-8 flex-col items-center gap-3"
+                        class="hidden pt-6 sm:pt-8 flex-col items-center gap-3"
                     >
                         <div class="w-full flex items-center justify-between gap-2">
                             <button
                                 id="prevPageBtn"
                                 type="button"
-                                class="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 rounded-lg border border-line text-sm font-medium text-ink hover:bg-code-bg disabled:opacity-40 disabled:hover:bg-transparent transition-colors"
+                                class="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[40px] px-3.5 rounded-lg border border-line text-sm font-medium text-ink hover:bg-code-bg disabled:opacity-40 disabled:hover:bg-transparent transition-colors"
                             >
                                 <span aria-hidden="true">&lsaquo;</span>
                                 <span class="hidden sm:inline">Previous</span>
@@ -142,7 +142,7 @@ const pageSize = 5;
                             <button
                                 id="nextPageBtn"
                                 type="button"
-                                class="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 rounded-lg border border-line text-sm font-medium text-ink hover:bg-code-bg disabled:opacity-40 disabled:hover:bg-transparent transition-colors"
+                                class="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[40px] px-3.5 rounded-lg border border-line text-sm font-medium text-ink hover:bg-code-bg disabled:opacity-40 disabled:hover:bg-transparent transition-colors"
                             >
                                 <span class="hidden sm:inline">Next</span>
                                 <span aria-hidden="true">&rsaquo;</span>
