@@ -14,6 +14,7 @@ interface Props {
 }
 
 const { post, index = 0 } = Astro.props;
+const isLcp = index === 0;
 const revealDelay = `${Math.min(index, 4) * 60}ms`;
 const lang = post.data.lang ?? "id";
 const readMinutes = getReadingTime(post.body);
@@ -22,8 +23,8 @@ const excerpt = getExcerpt(post.body, post.data.description);
 
 <article
     class="post-item py-5 sm:py-7 border-b border-line"
-    data-reveal
-    style={`--reveal-delay: ${revealDelay}`}
+    data-reveal={!isLcp ? "" : undefined}
+    style={!isLcp ? `--reveal-delay: ${revealDelay}` : undefined}
     data-lang={lang}
     data-tags={post.data.tags.join(",")}
 >
@@ -39,7 +40,13 @@ const excerpt = getExcerpt(post.body, post.data.description);
                     <Image
                         src={post.data.cover}
                         alt=""
-                        width={320}
+                        widths={[160, 240]}
+                        sizes="(min-width: 640px) 120px, 80px"
+                        format="webp"
+                        quality={65}
+                        loading={isLcp ? "eager" : "lazy"}
+                        fetchpriority={isLcp ? "high" : undefined}
+                        decoding="async"
                         class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 ease-out group-hover/card:scale-[1.04]"
                     />
                 </a>

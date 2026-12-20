@@ -26,7 +26,7 @@ const pageSize = 5;
 
 <BaseLayout pageTitle={pageTitle}>
     <section data-parallax-hero class="pt-7 pb-7 sm:pt-10 sm:pb-9 md:pt-12 md:pb-10">
-        <div data-reveal class="flex flex-col sm:flex-row sm:items-end gap-3 sm:gap-7">
+        <div class="flex flex-col sm:flex-row sm:items-end gap-3 sm:gap-7">
             <h1 class="font-display text-[64px] sm:text-[96px] font-extrabold tracking-[-0.045em] leading-[0.88] text-ink">
                 Writing
             </h1>
@@ -36,7 +36,7 @@ const pageSize = 5;
         </div>
     </section>
 
-    <section aria-label="Filter posts" data-reveal style="--reveal-delay: 80ms" class="pb-4 sm:pb-5 border-b border-line-strong">
+    <section aria-label="Filter posts" class="pb-4 sm:pb-5 border-b border-line-strong">
         <div class="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-3.5">
             <!-- Language segmented control -->
             <div
@@ -226,7 +226,7 @@ const pageSize = 5;
                     prevBtn.disabled = currentPage <= 1;
                     nextBtn.disabled = currentPage >= totalPages;
 
-                    pageNumbers.innerHTML = "";
+                    pageNumbers.replaceChildren();
                     for (let p = 1; p <= totalPages; p++) {
                         const btn = document.createElement("button");
                         btn.type = "button";

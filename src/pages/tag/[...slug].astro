@@ -51,7 +51,7 @@ const currentTag = Astro.params.slug;
         {
             posts.length > 0 ? (
                 <div>
-                    {posts.map((post) => <PostItem post={post} />)}
+                    {posts.map((post, idx) => <PostItem post={post} index={idx} />)}
                 </div>
             ) : (
                 <p class="py-12 text-[15px] text-muted">
