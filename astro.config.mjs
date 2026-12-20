@@ -5,4 +5,7 @@ import tailwind from '@astrojs/tailwind';
 export default defineConfig({
   site: 'https://write.fatkur.id',
   integrations: [tailwind()],
+  build: {
+    inlineStylesheets: 'always',
+  },
 });
