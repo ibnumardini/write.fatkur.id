@@ -12,18 +12,18 @@ const links = [
 ---
 
 <footer
-    class="mt-16 py-6 sm:py-7 border-t border-line flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 sm:gap-4 text-[13.5px] sm:text-sm text-muted"
+    class="mt-10 sm:mt-12 py-6 sm:py-7 border-t border-line flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4 text-[13.5px] sm:text-sm text-muted"
 >
     <p>&copy; {year} {config.author}</p>
 
-    <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+    <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
         {
             links.map((item) => (
                 <a
                     href={item.href}
                     target={item.external ? "_blank" : undefined}
                     rel={item.external ? "noopener noreferrer" : undefined}
-                    class="inline-flex items-center py-1.5 -my-1.5 text-ink underline underline-offset-4 decoration-1 hover:opacity-70 transition-opacity"
+                    class="inline-flex items-center min-h-[44px] sm:min-h-0 py-1.5 sm:py-1 -my-1.5 sm:-my-1 text-ink underline underline-offset-4 decoration-1 hover:opacity-70 transition-opacity"
                 >
                     {item.label}
                 </a>
@@ -34,7 +34,7 @@ const links = [
             target="_blank"
             rel="noopener noreferrer"
             aria-label={`${config.author}'s personal website (${personalHost}, opens in a new tab)`}
-            class="inline-flex items-center py-1.5 -my-1.5 text-ink underline underline-offset-4 decoration-1 hover:opacity-70 transition-opacity"
+            class="inline-flex items-center min-h-[44px] sm:min-h-0 py-1.5 sm:py-1 -my-1.5 sm:-my-1 text-ink underline underline-offset-4 decoration-1 hover:opacity-70 transition-opacity"
         >
             {personalHost}&nbsp;&nearr;
         </a>

@@ -6,7 +6,7 @@ const action = config.newsletter_action || "";
 <section
     aria-labelledby="newsletter-heading"
     data-reveal
-    class="mt-16 rounded-2xl bg-card-aqua px-6 py-7 sm:px-8 sm:py-8"
+    class="mt-9 sm:mt-11 rounded-2xl bg-card-aqua px-5 py-6 sm:px-8 sm:py-8"
 >
     <h2
         id="newsletter-heading"
@@ -14,7 +14,7 @@ const action = config.newsletter_action || "";
     >
         Get new posts by email
     </h2>
-    <p class="mt-1 text-[14.5px] text-body/80">
+    <p class="mt-1.5 text-[14.5px] leading-relaxed text-body/80">
         One email when a new post is up. Unsubscribe anytime.
     </p>
 
@@ -23,7 +23,7 @@ const action = config.newsletter_action || "";
         action={action || undefined}
         method={action ? "post" : undefined}
         target={action ? "_blank" : undefined}
-        class="mt-5"
+        class="mt-5 sm:mt-6"
         novalidate
     >
         {action && <input type="hidden" name="embed" value="1" />}
@@ -33,7 +33,7 @@ const action = config.newsletter_action || "";
         >
             Email address
         </label>
-        <div class="flex flex-col sm:flex-row gap-2.5">
+        <div class="flex flex-col sm:flex-row gap-3 sm:gap-2.5">
             <input
                 id="newsletter-email"
                 name="email"

@@ -5,7 +5,7 @@ import ThemeIcon from "./ThemeIcon.astro";
 const hasSocial = Boolean(config.email || config.medium || config.x);
 ---
 
-<header class="flex items-center justify-between py-4 sm:py-5 border-b border-line">
+<header class="flex items-center justify-between py-3 sm:py-5 border-b border-line">
     <a
         href="/"
         class="inline-flex items-center gap-2.5 min-h-[44px] font-display text-[20px] sm:text-[21px] font-extrabold tracking-tight text-ink hover:opacity-80 transition-opacity"
@@ -20,16 +20,16 @@ const hasSocial = Boolean(config.email || config.medium || config.x);
         <span>{config.brand}</span>
     </a>
 
-    <div class="flex items-center gap-0.5 sm:gap-1">
+    <div class="flex items-center gap-1 sm:gap-1.5">
         {
             hasSocial && (
-                <nav aria-label="Social and contact links" class="hidden sm:flex items-center gap-0">
+                <nav aria-label="Social and contact links" class="hidden sm:flex items-center gap-1">
                     {config.email && (
                         <a
                             href={`mailto:${config.email}`}
                             aria-label="Email"
                             title="Email"
-                            class="inline-flex items-center justify-center w-9 h-9 rounded-lg text-ink hover:bg-code-bg active:opacity-75 transition-colors"
+                            class="inline-flex items-center justify-center w-10 h-10 rounded-lg text-ink hover:bg-code-bg active:opacity-75 transition-colors"
                         >
                             <svg
                                 class="w-[18px] h-[18px]"
@@ -54,7 +54,7 @@ const hasSocial = Boolean(config.email || config.medium || config.x);
                             rel="noopener noreferrer"
                             aria-label="Medium (opens in a new tab)"
                             title="Medium"
-                            class="inline-flex items-center justify-center w-9 h-9 rounded-lg text-ink hover:bg-code-bg active:opacity-75 transition-colors"
+                            class="inline-flex items-center justify-center w-10 h-10 rounded-lg text-ink hover:bg-code-bg active:opacity-75 transition-colors"
                         >
                             <svg
                                 class="w-[19px] h-[19px]"
@@ -74,7 +74,7 @@ const hasSocial = Boolean(config.email || config.medium || config.x);
                             rel="noopener noreferrer"
                             aria-label="X (opens in a new tab)"
                             title="X"
-                            class="inline-flex items-center justify-center w-9 h-9 rounded-lg text-ink hover:bg-code-bg active:opacity-75 transition-colors"
+                            class="inline-flex items-center justify-center w-10 h-10 rounded-lg text-ink hover:bg-code-bg active:opacity-75 transition-colors"
                         >
                             <svg
                                 class="w-[16px] h-[16px]"
@@ -90,7 +90,7 @@ const hasSocial = Boolean(config.email || config.medium || config.x);
                 </nav>
             )
         }
-        {hasSocial && <span class="hidden sm:block h-4 w-px bg-line mx-1.5" aria-hidden="true" />}
+        {hasSocial && <span class="hidden sm:block h-4 w-px bg-line mx-1" aria-hidden="true" />}
         <ThemeIcon />
     </div>
 </header>
