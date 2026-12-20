@@ -21,7 +21,7 @@ export default {
 			},
 			fontFamily: {
 				display: [
-					'"Bricolage Grotesque"',
+					'"Funnel Display"',
 					'"Schibsted Grotesk"',
 					'-apple-system',
 					'BlinkMacSystemFont',

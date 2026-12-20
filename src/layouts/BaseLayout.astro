@@ -11,6 +11,7 @@ interface Props {
     publishedTime?: string;
     tags?: string[];
     jsonLd?: Record<string, unknown>;
+    noindex?: boolean;
 }
 
 const {
@@ -21,6 +22,7 @@ const {
     publishedTime,
     tags = [],
     jsonLd,
+    noindex = false,
 } = Astro.props;
 
 const fullTitle = pageTitle === "Home" ? config.title : `${pageTitle} | ${config.title}`;
@@ -39,7 +41,7 @@ const twitterCard = type === "article" && image !== "/avatar.png" ? "summary_lar
         <link rel="canonical" href={canonicalUrl} />
         <meta name="author" content={config.author} />
         <meta name="description" content={description} />
-        <meta name="robots" content="index, follow" />
+        <meta name="robots" content={noindex ? "noindex, follow" : "index, follow"} />
         <title>{fullTitle}</title>
 
         <!-- Open Graph -->
@@ -67,15 +69,34 @@ const twitterCard = type === "article" && image !== "/avatar.png" ? "summary_lar
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
         <link
-            href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;500&family=Schibsted+Grotesk:ital,wght@0,400..700;1,400..700&display=swap"
-            rel="stylesheet"
+            rel="preload"
+            as="style"
+            href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@600;700;800&family=JetBrains+Mono:wght@400;500&family=Schibsted+Grotesk:ital,wght@0,400..700;1,400..700&display=swap"
         />
+        <link
+            id="google-fonts-css"
+            href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@600;700;800&family=JetBrains+Mono:wght@400;500&family=Schibsted+Grotesk:ital,wght@0,400..700;1,400..700&display=swap"
+            rel="stylesheet"
+            media="print"
+        />
+        <noscript>
+            <link
+                href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@600;700;800&family=JetBrains+Mono:wght@400;500&family=Schibsted+Grotesk:ital,wght@0,400..700;1,400..700&display=swap"
+                rel="stylesheet"
+            />
+        </noscript>
         <script is:inline>
             (() => {
                 const stored = typeof localStorage !== "undefined" ? localStorage.getItem("theme") : null;
                 const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
                 const theme = stored || (prefersDark ? "dark" : "light");
                 document.documentElement.classList.toggle("dark", theme === "dark");
+
+                const gf = document.getElementById("google-fonts-css");
+                if (gf) {
+                    if (gf.sheet) gf.media = "all";
+                    else gf.addEventListener("load", () => { gf.media = "all"; }, { once: true });
+                }
             })();
         </script>
     </head>
@@ -197,7 +218,7 @@ const twitterCard = type === "article" && image !== "/avatar.png" ? "summary_lar
     h2,
     h3,
     h4 {
-        font-family: "Bricolage Grotesque", "Schibsted Grotesk", system-ui, sans-serif;
+        font-family: "Funnel Display", "Schibsted Grotesk", system-ui, sans-serif;
     }
 
     a[href],
